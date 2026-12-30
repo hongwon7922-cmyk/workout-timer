@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="운동 타이머">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>운동 타이머</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><h1>운동 <em>타이머</em></h1><button type="button" id="openSettings" aria-label="설정">⚙</button></header>
+  <section class="music">
+    <div id="playerBox"><div id="player"></div><p id="playerHint">유튜브 링크를 붙여넣으면 여기서 재생됩니다</p><button type="button" id="shrink">✕ 닫기</button></div>
+    <button type="button" id="enlarge" hidden>⛶ 영상 크게 보기</button>
+    <form id="linkForm">
+      <input id="link" type="search" enterkeyhint="search" placeholder="검색어 또는 유튜브 링크" autocomplete="off">
+      <button type="submit">찾기</button>
+    </form>
+    <p id="linkMsg" role="status"></p>
+    <ul id="results" hidden></ul>
+    
+  </section>
+
+  <div class="pageTabs">
+    <button type="button" data-page="timer" class="on">타이머</button>
+    <button type="button" data-page="community">커뮤니티</button>
+  </div>
+
+  <div id="pageTimer">
+  <nav>
+    <button data-mode="interval" class="on">인터벌</button>
+    <button data-mode="rest">세트 휴식</button>
+    <button data-mode="watch">스톱워치</button>
+  </nav>
+
+  <p id="cheer">오늘도 한 판 가자 🔥</p>
+
+  <section id="display">
+    <p id="phase">준비</p>
+    <p id="time">00:00</p>
+    <p id="sub"></p>
+  </section>
+
+  <div id="progress" data-for="interval" aria-hidden="true"><i></i></div>
+
+  <div class="controls">
+    <button id="main" class="primary">시작</button>
+    <button id="reset">초기화</button>
+  </div>
+
+  <button type="button" id="logNow" hidden>오늘 운동 기록 남기기</button>
+
+  <div class="kcalRow" data-for="interval">
+    <p><span id="kcalLabel">예상 소모</span> <b id="kcal">0</b> kcal</p>
+    <label>체중 <input id="weight" type="number" inputmode="numeric" min="30" max="200" value="70"> kg</label>
+  </div>
+
+  <div class="kinds" data-for="interval">
+    <button type="button" data-kind="tabata">타바타<small>20초·10초</small></button>
+    <button type="button" data-kind="hiit">고강도<small>40초·20초</small></button>
+    <button type="button" data-kind="cycle">사이클<small>30초·90초</small></button>
+    <button type="button" data-kind="circuit">서킷<small>45초·15초</small></button>
+  </div>
+
+  <div class="settings" data-for="interval">
+    <div class="stepper">
+      <label for="work">운동(초)</label>
+      <input id="work" type="number" inputmode="numeric" min="1" max="3600" value="20">
+      <div>
+        <button type="button" data-step="-5" data-target="work" aria-label="운동(초) 줄이기">−</button>
+        <button type="button" data-step="5" data-target="work" aria-label="운동(초) 늘리기">+</button>
+      </div>
+    </div>
+    <div class="stepper">
+      <label for="pause">휴식(초)</label>
+      <input id="pause" type="number" inputmode="numeric" min="0" max="3600" value="10">
+      <div>
+        <button type="button" data-step="-5" data-target="pause" aria-label="휴식(초) 줄이기">−</button>
+        <button type="button" data-step="5" data-target="pause" aria-label="휴식(초) 늘리기">+</button>
+      </div>
+    </div>
+    <div class="stepper">
+      <label for="rounds">라운드</label>
+      <input id="rounds" type="number" inputmode="numeric" min="1" max="99" value="8">
+      <div>
+        <button type="button" data-step="-1" data-target="rounds" aria-label="라운드 줄이기">−</button>
+        <button type="button" data-step="1" data-target="rounds" aria-label="라운드 늘리기">+</button>
+      </div>
+    </div>
+    <div class="stepper">
+      <label for="setCount">세트</label>
+      <input id="setCount" type="number" inputmode="numeric" min="1" max="20" value="1">
+      <div>
+        <button type="button" data-step="-1" data-target="setCount" aria-label="세트 줄이기">−</button>
+        <button type="button" data-step="1" data-target="setCount" aria-label="세트 늘리기">+</button>
+      </div>
+    </div>
+    <div class="stepper">
+      <label for="setRest">세트 휴식(초)</label>
+      <input id="setRest" type="number" inputmode="numeric" min="0" max="3600" value="60">
+      <div>
+        <button type="button" data-step="-10" data-target="setRest" aria-label="세트 휴식(초) 줄이기">−</button>
+        <button type="button" data-step="10" data-target="setRest" aria-label="세트 휴식(초) 늘리기">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings" data-for="rest" hidden>
+    <div class="presets">
+      <button data-sec="30">30초</button>
+      <button data-sec="60">60초</button>
+      <button data-sec="90">90초</button>
+      <button data-sec="120">2분</button>
+      <button data-sec="180">3분</button>
+    </div>
+  </div>
+
+  
+
+  <p class="note">타이머가 도는 동안 화면이 꺼지지 않습니다. 전원 버튼으로 잠그면 음악과 알림음이 멈춥니다.</p>
+  <p class="note" id="wakeWarn" hidden>이 환경에서는 화면 꺼짐 방지가 안 됩니다. 아이폰 설정 → 디스플레이 및 밝기 → 자동 잠금을 "안 함"으로 바꿔 주세요.</p>
+  </div>
+
+  <div id="pageCommunity" hidden>
+  <div id="authBox">
+    <p class="note">로그인하면 다른 이용자와 운동 기록을 나눌 수 있어요. 올린 글과 사진은 로그인한 모든 이용자에게 보여요.</p>
+    <form id="authForm">
+      <input id="email" type="email" placeholder="이메일" autocomplete="email" required>
+      <input id="password" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" minlength="6" required>
+      <button type="submit">로그인</button>
+      <button type="button" id="signUp">회원가입</button>
+    </form>
+    <p id="authMsg" role="status"></p>
+  </div>
+  <div id="memberBox" hidden>
+    <p class="note">올린 글과 사진은 로그인한 모든 이용자에게 보여요.</p>
+    <section id="best" hidden>
+      <h3>🏆 베스트 댓글</h3>
+      <ol id="bestList"></ol>
+    </section>
+    <form id="postForm">
+      <input id="nick" maxlength="20" placeholder="닉네임" autocomplete="off">
+      <select id="detailPick" aria-label="운동 내용">
+        <option value="">운동 내용 고르기</option>
+        <option>인터벌/타바타</option>
+        <option>상체 근력</option>
+        <option>하체 근력</option>
+        <option>복근·코어</option>
+        <option>러닝</option>
+        <option>홈트</option>
+        <option>스트레칭</option>
+        <option value="etc">기타 (직접 입력)</option>
+      </select>
+      <input id="detail" maxlength="100" placeholder="어떤 운동을 했나요?" autocomplete="off" hidden>
+      <textarea id="memo" maxlength="300" rows="3" placeholder="오늘 운동 어땠나요?"></textarea>
+      <label class="attach">📷 사진 첨부<input id="photo" type="file" accept="image/*" hidden></label>
+      <div id="preview" hidden><img id="previewImage" alt="첨부한 사진"><button type="button" id="removePhoto">사진 빼기</button></div>
+      <p id="postMsg" role="status"></p>
+      <button type="submit">기록 남기기</button>
+    </form>
+    <p id="feedMsg" class="note" role="status"></p>
+    <ul id="posts"></ul>
+    <button type="button" id="logout">로그아웃</button>
+  </div>
+
+  </div>
+</main>
+<dialog id="settings">
+  <div class="sheetHead"><h2>설정</h2><button type="button" id="closeSettings">닫기</button></div>
+
+  <h3>음성</h3>
+  <div class="voice">
+    <span>음성 안내</span>
+    <button type="button" data-voice="ko">한국어</button>
+    <button type="button" data-voice="en">English</button>
+    <button type="button" data-voice="ja">日本語</button>
+    <button type="button" data-voice="off">끄기</button>
+  </div>
+
+</dialog>
+<script src="app.js"></script>
+<script src="community.js"></script>
+</body>
+</html>
